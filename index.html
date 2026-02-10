@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teddy Proposal 💗</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  margin:0;
+  height:100vh;
+  background:url('5.png') center/cover no-repeat;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:rgba(255,154,158,.55);
+  backdrop-filter:blur(2px);
+}
+
+.card{
+  position:relative;
+  background:white;
+  border-radius:24px;
+  box-shadow:0 20px 50px rgba(0,0,0,.2);
+  padding:30px;
+  text-align:center;
+  max-width:420px;
+  width:90%;
+  z-index:1;
+}
+
+img{
+  width:260px;
+  border-radius:20px;
+  margin-bottom:20px;
+}
+
+h1{
+  color:#ff4d6d;
+  margin-bottom:25px;
+}
+
+.buttons{
+  display:flex;
+  gap:15px;
+  justify-content:center;
+  position:relative;
+}
+
+button{
+  border:none;
+  padding:12px 30px;
+  border-radius:999px;
+  font-size:16px;
+  cursor:pointer;
+  transition:.35s ease;
+}
+
+.yes{
+  background:#ff4d6d;
+  color:white;
+}
+
+.no{
+  background:#eee;
+  position:relative;
+}
+
+.message{
+  min-height:28px;
+  margin-top:20px;
+  font-size:18px;
+  color:#ff4d6d;
+}
+
+/* ==== button effects (ONLY for last image) ==== */
+.yes.grow{
+  transform:scale(1.3);
+}
+
+.no.shrink{
+  transform:scale(0.6);
+}
+
+/* ==== BIG celebration ==== */
+.burst{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:999;
+}
+
+.particle{
+  position:absolute;
+  font-size:32px;
+  animation:explode 2.2s ease-out forwards;
+}
+
+@keyframes explode{
+  0%{
+    transform:translate(0,0) scale(.6);
+    opacity:1;
+  }
+  100%{
+    transform:translate(var(--x),var(--y)) scale(1.8);
+    opacity:0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgMusic" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<div class="card">
+  <img id="teddy" src="1.png">
+  <h1 id="question">Will you accept my teddy? 🧸💖</h1>
+
+  <div class="buttons">
+    <button class="yes" onclick="yesClick()">Yes</button>
+    <button class="no" onclick="noClick()">No</button>
+  </div>
+
+  <div class="message" id="msg"></div>
+</div>
+
+<div class="burst" id="burst"></div>
+
+<script>
+const music = document.getElementById('bgMusic');
+const teddy = document.getElementById('teddy');
+const msg = document.getElementById('msg');
+const yesBtn = document.querySelector('.yes');
+const noBtn = document.querySelector('.no');
+const question = document.getElementById('question');
+
+let step = 1;
+let noCount = 0;
+
+window.addEventListener('click',()=>music.play(),{once:true});
+
+function updateQuestion(){
+  if(step===1) question.innerHTML='Will you accept my teddy? 🧸💖';
+  if(step===2) question.innerHTML='This one? 🧸✨🥺';
+  if(step===3) question.innerHTML='This one for sure? 🧸💘😳';
+  if(step===4) question.innerHTML='I know… it\'s me 🧸❤️🫶';
+}
+
+function suspenseMsg(){
+  msg.innerHTML='Good choice 💕 but you missed something special…<br>click <b>No</b> to get the special gift 🥺✨';
+}
+
+function celebrate(){
+  const burst = document.getElementById('burst');
+  burst.innerHTML='';
+
+  const emojis = ['❤️','💖','🎉','💥','✨','🥰'];
+
+  for(let i=0;i<60;i++){
+    const p=document.createElement('span');
+    p.className='particle';
+    p.innerHTML=emojis[Math.floor(Math.random()*emojis.length)];
+
+    p.style.left='50%';
+    p.style.top='50%';
+    p.style.setProperty('--x',(Math.random()*window.innerWidth - window.innerWidth/2)+'px');
+    p.style.setProperty('--y',(Math.random()*window.innerHeight - window.innerHeight/2)+'px');
+
+    burst.appendChild(p);
+    setTimeout(()=>p.remove(),2200);
+  }
+}
+
+function yesClick(){
+  music.play();
+
+  if(step<4){
+    suspenseMsg();
+    return;
+  }
+
+  msg.innerHTML='Aww… thank you so much ❤️🥹';
+  celebrate();
+}
+
+function noClick(){
+  msg.innerHTML='';
+
+  // teddy phase — NO funny behaviour
+  if(step<4){
+    step++;
+    teddy.src=step+'.png';
+    updateQuestion();
+    return;
+  }
+
+  // AFTER your photo
+  noCount++;
+
+  yesBtn.classList.add('grow');
+  noBtn.classList.add('shrink');
+
+  // move NO button randomly
+  const x = Math.random()*90 - 60;
+  const y = Math.random()*60 - 30;
+  noBtn.style.transform = `translate(${x}px,${y}px) scale(0.6)`;
+
+  if(noCount===1){
+    msg.innerHTML='फिर से सोच लो! 😌💗';
+  }
+  else if(noCount===2){
+    msg.innerHTML='पक्का? ये नहीं चाहिए sweety? 🥺👉👈';
+  }
+  else{
+    msg.innerHTML='और कोई option नहीं है sweety 😉💘';
+    noBtn.style.display='none';
+    yesBtn.style.margin='0 auto';
+  }
+}
+</script>
+
+</body>
+</html>
